@@ -1,6 +1,9 @@
 <script setup>
 import { Search, ChatDotRound, Connection, Setting } from '@element-plus/icons-vue'
 // import SearchDialog from '@/components/SearchDialog.vue'
+import { useRouter } from 'vue-router'
+
+const router = useRouter()
 </script>
 
 <template>
@@ -46,15 +49,23 @@ import { Search, ChatDotRound, Connection, Setting } from '@element-plus/icons-v
         </div>
       </div>
       <!-- 开始 -->
-      <router-link to="/chat" class="start-button">
+      <div class="start-button">
+        <button @click="() => router.push('/chat')">
+          <span class="mirror-text">开始对话</span>
+        </button>
+      </div>
+
+      <!-- <router-link to="/chat" class="start-button">
         <span class="mirror-text">开始对话</span>
-      </router-link>
+      </router-link> -->
     </main>
 
     <!-- 搜索对话框 -->
     <!-- <Transition name="fade">
       <div v-if="showSearchDialog" class="search-dialog">
-        <SearchDialog></SearchDialog>
+        <div class="search-dialog-container">
+          <SearchDialog></SearchDialog>
+        </div>
       </div>
     </Transition> -->
   </div>
@@ -229,10 +240,6 @@ import { Search, ChatDotRound, Connection, Setting } from '@element-plus/icons-v
       transition: all 0.3s ease;
       position: relative;
       border: none; /* 移除默认边框 */
-
-      /* 优化阴影效果 */
-      --el-color-primary-rgb: 64, 158, 255; /* 临时定义 RGB 变量 */
-      box-shadow: 0 6px 30px -10px rgba(var(--el-color-primary-rgb), 0.4);
 
       /* 修复文字层级 */
       span {

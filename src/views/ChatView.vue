@@ -5,6 +5,17 @@ import ChatMessage from '@/components/ChatMessage.vue'
 import ChatInput from '@/components/ChatInput.vue'
 import SettingPanel from '@/components/SettingPanel.vue'
 import DialogEdit from '@/components/DialogEdit.vue'
+import { ref } from 'vue'
+import { useRouter } from 'vue-router'
+
+const pupoMenu = ref(null)
+const settingDrawer = ref(null)
+
+const router = useRouter()
+
+const handleBack = () => {
+  router.push('/')
+}
 </script>
 
 <template>
@@ -13,25 +24,28 @@ import DialogEdit from '@/components/DialogEdit.vue'
     <div class="chat-header">
       <div class="header-left">
         <!-- 弹框组件占位 -->
-        <PopuMenu></PopuMenu>
-        <el-button class="new-chat-btn" :icon="Plus"></el-button>
+        <PopuMenu ref="pupoMenu"></PopuMenu>
+        
+        <el-button class="new-chat-btn" :icon="Plus">新建对话</el-button>
         <div class="divider"></div>
         <div class="title-wrapper">
           <h1 class="chat-title">对话标题</h1>
           <button class="edit-btn">
-            <img src="#" alt="编辑对话" />
+            <img src="../assets/imgs/编辑.png" alt="编辑对话" />
           </button>
         </div>
       </div>
 
       <div class="header-right">
-        <el-tooltip content="设置" raw-content>
-          <el-button class="action-btn"></el-button>
-          <img src="#" alt="设置" />
+        <el-tooltip content="设置" placement="top">
+          <el-button class="action-btn">
+            <img src="../assets/imgs/设置.png" alt="设置" @click="settingDrawer" />
+          </el-button>
         </el-tooltip>
-        <el-tooltip content="返回首页" raw-content>
-          <el-button class="action-btn"></el-button>
-          <img src="#" alt="返回首页" />
+        <el-tooltip content="返回首页" placement="top">
+          <el-button class="action-btn">
+            <img src="../assets//imgs/返回.png" alt="返回首页" @click="handleBack" />
+          </el-button>
         </el-tooltip>
       </div>
     </div>
@@ -43,7 +57,7 @@ import DialogEdit from '@/components/DialogEdit.vue'
       <!-- 列表为空 -->
       <div class="empty-state">
         <div class="empty-content">
-          <img src="#" alt="对话" class="empty-icon" />
+          <img src="../assets//imgs/对话.png" alt="对话" class="empty-icon" />
           <h2>开始对话</h2>
           <p>有什么想和我聊聊的吗？</p>
         </div>
@@ -58,7 +72,7 @@ import DialogEdit from '@/components/DialogEdit.vue'
 
     <!-- 设置面板 -->
     <!-- 设置组件占位 -->
-    <SettingPanel></SettingPanel>
+    <SettingPanel ref="settingDrawer"></SettingPanel>
 
     <!-- 添加对话框组件 -->
     <!-- 对话框组件占位 -->
@@ -102,8 +116,8 @@ import DialogEdit from '@/components/DialogEdit.vue'
       transition: all 0.2s ease;
 
       img {
-        width: 1.4rem;
-        height: 1.4rem;
+        width: 1.8rem;
+        height: 1.8rem;
         opacity: 1;
         transition: filter 0.2s;
       }
@@ -116,9 +130,9 @@ import DialogEdit from '@/components/DialogEdit.vue'
 
     .new-chat-btn {
       /* 基础尺寸设置 */
-      font-size: 0.8rem;
+      font-size: 1.2rem;
       height: 2rem;
-      padding: 0rem 0.5rem;
+      padding: 0.2rem 0.8rem;
 
       /* 文字垂直居中对齐 */
       display: inline-flex; /* 使用 flex 布局 */
@@ -163,15 +177,15 @@ import DialogEdit from '@/components/DialogEdit.vue'
 
       .chat-title {
         margin: 0;
-        font-size: 0.9rem;
-        font-weight: 500;
+        font-size: 1.2rem;
+        font-weight: 400;
         color: var(--text-color-primary);
       }
 
       .edit-btn {
         opacity: 0;
-        width: 0.9rem;
-        height: 0.9rem;
+        width: 1rem;
+        height: 1rem;
         padding: 0;
         border: none;
         background: none;
@@ -213,8 +227,8 @@ import DialogEdit from '@/components/DialogEdit.vue'
       transition: all 0.2s ease;
 
       img {
-        width: 1.25rem;
-        height: 1.25rem;
+        width: 1.8rem;
+        height: 1.8rem;
         opacity: 1;
         transition: filter 0.2s;
       }
