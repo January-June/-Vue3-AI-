@@ -1,7 +1,10 @@
 <script setup>
-import { ref } from 'vue'
+import { ref, computed, watch } from 'vue'
 import { QuestionFilled } from '@element-plus/icons-vue'
+import { useSettingStore, modelOptions } from '@/stores/setting'
 
+const settingStore = useSettingStore()
+// 控制抽屉
 const isVisiable = ref(false)
 
 // 控制打开抽屉
@@ -9,25 +12,44 @@ const openDrawer = () => {
   isVisiable.value = true
 }
 
+// 计算当前选中模型的最大tokens
+const currentMaxTokens = computed(() => {
+  const selectedModel = modelOptions.find((option) => option.value === settingStore.settings.model)
+  return selectedModel ? selectedModel.maxTokens : 4096
+})
+
+// 监听变化
+watch(
+  () => settingStore.settings.model,
+  (newModel) => {
+    const selectedModel = modelOptions.find((option) => option.value === newModel)
+    if (selectedModel) {
+      // 更新maxTokens
+      settingStore.settings.maxTokens = Math.min(
+        settingStore.settings.maxTokens,
+        selectedModel.maxTokens,
+      )
+    }
+  },
+)
+
 defineExpose({
   openDrawer,
 })
 </script>
 <template>
-  <el-drawer
-    v-model="isVisiable"
-    title="设置"
-    :direction="direction"
-    :before-close="handleClose"
-    size="350px"
-  >
+  <el-drawer v-model="isVisiable" title="设置" direction="rtl" size="350px">
     <div class="setting-container">
       <!-- 模型选择 -->
       <div class="setting-item">
         <div class="setting-label">Model</div>
-        <el-select v-model="value" placeholder="选择模型" style="width: 240px" class="model-select">
+        <el-select
+          v-model="settingStore.settings.model"
+          placeholder="选择模型"
+          class="model-select"
+        >
           <el-option
-            v-for="item in options"
+            v-for="item in modelOptions"
             :key="item.value"
             :label="item.label"
             :value="item.value"
@@ -44,7 +66,7 @@ defineExpose({
               <el-icon><QuestionFilled /></el-icon>
             </el-tooltip>
           </div>
-          <el-switch></el-switch>
+          <el-switch v-model="settingStore.settings.stream"></el-switch>
         </div>
       </div>
 
@@ -59,7 +81,12 @@ defineExpose({
           </div>
           <a href="#" target="_blank" class="get-key-link">如何获取API Key</a>
         </div>
-        <el-input type="password" placeholder="请输入 API Key" show-password />
+        <el-input
+          v-model="settingStore.settings.apiKey"
+          type="password"
+          placeholder="请输入 API Key"
+          show-password
+        />
       </div>
 
       <!-- 最大Tokens -->
@@ -69,16 +96,23 @@ defineExpose({
           <el-tooltip content="生成文本的最大长度" placement="top">
             <el-icon><QuestionFilled /></el-icon>
           </el-tooltip>
-          <div class="setting-control">
-            <el-slider
-              :min="1"
-              :max="currentMaxTokens"
-              :step="1"
-              :show-tooltip="false"
-              class="setting-slider"
-            />
-            <el-input-number :min="1" :max="currentMaxTokens" :step="1" controls-position="right" />
-          </div>
+        </div>
+        <div class="setting-control">
+          <el-slider
+            v-model="settingStore.settings.maxTokens"
+            :min="1"
+            :max="currentMaxTokens"
+            :step="1"
+            :show-tooltip="false"
+            class="setting-slider"
+          />
+          <el-input-number
+            v-model="settingStore.settings.maxTokens"
+            :min="1"
+            :max="currentMaxTokens"
+            :step="1"
+            controls-position="right"
+          />
         </div>
       </div>
 
@@ -89,10 +123,23 @@ defineExpose({
           <el-tooltip content="值越大，回答随机性越大" placement="top">
             <el-icon><QuestionFilled /></el-icon>
           </el-tooltip>
-          <div class="setting-control">
-            <el-slider :min="0" :max="2" :step="0.1" :show-tooltip="false" class="setting-slider" />
-            <el-input-number :min="0" :max="2" :step="0.1" controls-position="right" />
-          </div>
+        </div>
+        <div class="setting-control">
+          <el-slider
+            v-model="settingStore.settings.temperature"
+            :min="0"
+            :max="2"
+            :step="0.1"
+            :show-tooltip="false"
+            class="setting-slider"
+          />
+          <el-input-number
+            v-model="settingStore.settings.temperature"
+            :min="0"
+            :max="2"
+            :step="0.1"
+            controls-position="right"
+          />
         </div>
       </div>
 
@@ -103,10 +150,23 @@ defineExpose({
           <el-tooltip content="核采样阈值" placement="top">
             <el-icon><QuestionFilled /></el-icon>
           </el-tooltip>
-          <div class="setting-control">
-            <el-slider :min="0" :max="1" :step="0.1" :show-tooltip="false" class="setting-slider" />
-            <el-input-number :min="0" :max="1" :step="0.1" controls-position="right" />
-          </div>
+        </div>
+        <div class="setting-control">
+          <el-slider
+            v-model="settingStore.settings.topP"
+            :min="0"
+            :max="1"
+            :step="0.1"
+            :show-tooltip="false"
+            class="setting-slider"
+          />
+          <el-input-number
+            v-model="settingStore.settings.topP"
+            :min="0"
+            :max="1"
+            :step="0.1"
+            controls-position="right"
+          />
         </div>
       </div>
 
@@ -117,10 +177,23 @@ defineExpose({
           <el-tooltip content="保留概率最高的 K 个词" placement="top">
             <el-icon><QuestionFilled /></el-icon>
           </el-tooltip>
-          <div class="setting-control">
-            <el-slider :min="1" :max="100" :step="1" :show-tooltip="false" class="setting-slider" />
-            <el-input-number :min="1" :max="100" :step="1" controls-position="right" />
-          </div>
+        </div>
+        <div class="setting-control">
+          <el-slider
+            v-model="settingStore.settings.topK"
+            :min="1"
+            :max="100"
+            :step="1"
+            :show-tooltip="false"
+            class="setting-slider"
+          />
+          <el-input-number
+            v-model="settingStore.settings.topK"
+            :min="1"
+            :max="100"
+            :step="1"
+            controls-position="right"
+          />
         </div>
       </div>
     </div>

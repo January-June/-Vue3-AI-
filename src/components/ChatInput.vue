@@ -1,20 +1,47 @@
 <script setup>
 import { ref } from 'vue'
 
+const props = defineProps({
+  loading: {
+    type: Boolean,
+    default: false,
+  },
+})
+
 // 绑定输入框内容
 const inputValue = ref('')
+const fileList = ref([])
+
+// 定义组件事件
+const emit = defineEmits(['send'])
 
 // 处理取消文件
 const handleFileRemove = () => {}
-
-// 处理换行
-const handleNewline = () => {}
 
 // 处理文件上传
 const handleFileUpload = () => {}
 
 // 处理消息发送
-const handleSend = () => {}
+const handleSend = () => {
+  if (!inputValue.value.trim() || props.loading) return
+
+  // 构建消息内容对象
+  const messageContent = {
+    text: inputValue.value.trim(),
+    files: fileList.value,
+  }
+  // 触发send事件
+  emit('send', messageContent)
+
+  inputValue.value = ''
+  fileList.value = []
+}
+
+// 处理换行
+const handleNewline = (e) => {
+  e.preventDefault() // 阻止默认的Enter发送
+  inputValue.value += '\n' // 添加换行符
+}
 </script>
 <template>
   <div class="chat-input-wrapper">
@@ -75,7 +102,7 @@ const handleSend = () => {}
         </button>
       </el-upload>
       <div class="divider"></div>
-      <button class="action-btn send-btn" @click="handleSend">
+      <button class="action-btn send-btn" @click="handleSend" :disabled="props.loading">
         <img src="../assets/imgs/发送.png" alt="发送" />
       </button>
     </div>

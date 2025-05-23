@@ -5,14 +5,78 @@ import ChatMessage from '@/components/ChatMessage.vue'
 import ChatInput from '@/components/ChatInput.vue'
 import SettingPanel from '@/components/SettingPanel.vue'
 import DialogEdit from '@/components/DialogEdit.vue'
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
+// 对话有关
+import { useChatStore } from '@/stores/chat'
+import { createChatCompletion } from '@/apis/api'
+// import { useSettingStore } from '@/stores/setting'
 
+// 获取聊天消息
+const chatStore = useChatStore()
+
+// 获取设置neir
+// const settingStore = useSettingStore()
+
+// 发送用户输入内容
+const handleSend = async () => {
+  try {
+    chatStore.setIsLoading(true)
+
+    // 调用API获取回复
+    const messages = chatStore.currentMessages.map(({ role, content }) => ({ role, content }))
+    const response = await createChatCompletion(messages)
+    // if (settingStore.settings.stream) {
+    //   const realresponse = response
+    // }
+
+    // 响应处理
+    console.log(response)
+  } catch (error) {
+    console.error('发送错误:', error)
+  } finally {
+    // 重置loading状态
+    chatStore.setIsLoading(false)
+  }
+}
+
+const currentMessages = computed(() => chatStore.currentMessages)
+
+// 获取消息容器
+// const messagesContainer = ref(null)
+// 监听消息变化，滚动到底
+// watch(
+//   currentMessages,
+//   () => {
+//     nextTick(() => {
+//       messagesContainer.value.scrollTop = messagesContainer.value.scrollHeight
+//     })
+//   },
+//   { deep: true },
+// )
+
+// onMounted(() => {
+//   nextTick(() => {
+//     messagesContainer.value.scrollTop = messagesContainer.value.scrollHeight
+//   })
+//   // 如果没有对话，则新建
+//   if (chatStore.conversations.length === 0) {
+//     chatStore.createConversation()
+//   }
+// })
+
+// 处理新建对话
+const handleNewChat = () => {}
+
+// 处理重新生成对话
+const handleRegenerate = () => {}
+
+// 控制弹窗
 const pupoMenu = ref(null)
 const settingDrawer = ref(null)
 
+// 处理返回首页
 const router = useRouter()
-
 const handleBack = () => {
   router.push('/')
 }
@@ -26,11 +90,11 @@ const handleBack = () => {
         <!-- 弹框组件占位 -->
         <PopuMenu ref="pupoMenu"></PopuMenu>
 
-        <el-button class="new-chat-btn" :icon="Plus">新建对话</el-button>
+        <el-button class="new-chat-btn" :icon="Plus" @click="handleNewChat">新建对话</el-button>
         <div class="divider"></div>
         <div class="title-wrapper">
           <h1 class="chat-title">对话标题</h1>
-          <button class="edit-btn">
+          <button class="edit-btn" @click="DialogEdit">
             <img src="../assets/imgs/编辑.png" alt="编辑对话" />
           </button>
         </div>
@@ -38,13 +102,13 @@ const handleBack = () => {
 
       <div class="header-right">
         <el-tooltip content="设置" placement="top">
-          <el-button class="action-btn">
-            <img src="../assets/imgs/设置.png" alt="设置" @click="settingDrawer.openDrawer()" />
+          <el-button class="action-btn" @click="settingDrawer.openDrawer()">
+            <img src="../assets/imgs/设置.png" alt="设置" />
           </el-button>
         </el-tooltip>
         <el-tooltip content="返回首页" placement="top">
-          <el-button class="action-btn">
-            <img src="../assets//imgs/返回.png" alt="返回首页" @click="handleBack" />
+          <el-button class="action-btn" @click="handleBack">
+            <img src="../assets//imgs/返回.png" alt="返回首页" />
           </el-button>
         </el-tooltip>
       </div>
@@ -53,7 +117,17 @@ const handleBack = () => {
     <!-- 主体 -->
     <div class="chat-body">
       <!-- 消息容器组件占位 -->
-      <ChatMessage></ChatMessage>
+      <template v-if="currentMessages.length > 0">
+        <ChatMessage
+          v-for="(message, index) in currentMessages"
+          :key="message.id"
+          :message="message"
+          :is-last-assistant-message="
+            index === currentMessages.length - 1 && message.rol === 'assistant'
+          "
+          @regenerate="handleRegenerate"
+        ></ChatMessage>
+      </template>
       <!-- 列表为空 -->
       <div class="empty-state">
         <div class="empty-content">
@@ -67,7 +141,7 @@ const handleBack = () => {
     <!-- 对话框 -->
     <div class="chat-input-container">
       <!-- 对话框组件占位 -->
-      <ChatInput></ChatInput>
+      <ChatInput @send="handleSend"></ChatInput>
     </div>
 
     <!-- 设置面板 -->
