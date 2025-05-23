@@ -25,7 +25,7 @@ const handleBack = () => {
       <div class="header-left">
         <!-- 弹框组件占位 -->
         <PopuMenu ref="pupoMenu"></PopuMenu>
-        
+
         <el-button class="new-chat-btn" :icon="Plus">新建对话</el-button>
         <div class="divider"></div>
         <div class="title-wrapper">
@@ -39,7 +39,7 @@ const handleBack = () => {
       <div class="header-right">
         <el-tooltip content="设置" placement="top">
           <el-button class="action-btn">
-            <img src="../assets/imgs/设置.png" alt="设置" @click="settingDrawer" />
+            <img src="../assets/imgs/设置.png" alt="设置" @click="settingDrawer.openDrawer()" />
           </el-button>
         </el-tooltip>
         <el-tooltip content="返回首页" placement="top">
