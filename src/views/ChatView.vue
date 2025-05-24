@@ -98,7 +98,18 @@ onMounted(() => {
 const handleNewChat = () => {}
 
 // 处理重新生成对话
-const handleRegenerate = () => {}
+const handleRegenerate = async () => {
+  try {
+    // 获取最后一条用户消息
+    // 注意减去2是用户发送的消息，减去1是收到的回复消息
+    const lastUserMessage = chatStore.currentMessages[chatStore.currentMessages.length - 2]
+    //  删除最后两个元素（即上一次对话与结果内容）
+    chatStore.currentMessages.splice(-2, 2)
+    await handleSend({ text: lastUserMessage.content, files: lastUserMessage.files })
+  } catch (error) {
+    console.log('重新生成对话结果失败:', error)
+  }
+}
 
 // 控制弹窗
 const pupoMenu = ref(null)

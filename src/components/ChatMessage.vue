@@ -1,6 +1,6 @@
 <script setup>
 import { Document, ArrowDown } from '@element-plus/icons-vue'
-import { computed, ref } from 'vue'
+import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { renderMarkdown } from '@/apis/markdown'
 
 // 导入图片
@@ -45,8 +45,83 @@ const renderedContent = computed(() => {
   return renderMarkdown(props.message.content)
 })
 
-// 处理复制操作
-const handleCopy = () => {}
+// 处理重新生成操作
+const emit = defineEmits(['regenerate'])
+const handleRegenerate = () => {
+  emit('regenerate')
+}
+
+// 处理复制内容操作
+const handleCopy = async () => {
+  try {
+    await navigator.clipboard.writeText(props.message.content)
+    isCopied.value = true
+
+    // 1.5s后恢复图标
+    setTimeout(() => {
+      isCopied.value = false
+    }, 1500)
+  } catch (error) {
+    console.log('复制思考内容失败:', error)
+    isCopied.value = false
+  }
+}
+
+// 处理复制代码块操作
+const handleCodeCopy = async (event) => {
+  // 查找最近的代码块
+  const codeBlock = event.target.closest('.code-block')
+  // 提取代码内容
+  const code = codeBlock.querySelector('code').textContent
+
+  try {
+    // 写入剪贴板
+    await navigator.clipboard.writeText(code)
+    console.log('复制代码块成功！！')
+    // 添加复制成功的提示占位---------------------------------------------
+  } catch (error) {
+    console.log('复制代码块失败:', error)
+  }
+}
+
+// 事件监听
+onMounted(() => {
+  // 监听DOM变化
+  const observer = new MutationObserver((mutations) => {
+    mutations.forEach((mutation) => {
+      if (mutation.addedNodes.length) {
+        const codeBlocks = document.querySelectorAll('.code-block')
+        codeBlocks.forEach((block) => {
+          const copyBtn = block.querySelector('[data-action="copy"]')
+          // const themeBtn = block.querySelector('[data-action="theme"]')
+
+          if (copyBtn && !copyBtn._hasListener) {
+            copyBtn.addEventListener('click', handleCodeCopy)
+            copyBtn._hasListener = true
+            console.log('添加了事件监听')
+          }
+        })
+      }
+    })
+  })
+  // 开始观察
+  observer.observe(document.body, {
+    childList: true,
+    subtree: true,
+  })
+
+  // 组件卸载时清理
+  onUnmounted(() => {
+    observer.disconnect()
+    const codeBlock = document.querySelectorAll('.code-block')
+    codeBlock.forEach((block) => {
+      const copyBtn = block.querySelector('[data-action]="copy]"')
+      // const themeBtn = block.querySelector('[data-action]="theme"')
+
+      copyBtn?.removeEventListener('click', handleCodeCopy)
+    })
+  })
+})
 
 // 处理喜欢和不喜欢操作
 const handleLike = () => {
@@ -55,6 +130,9 @@ const handleLike = () => {
 const handleDislike = () => {
   isDisliked.value = !isDisliked.value
 }
+
+// 事件监听的方式
+onMounted(() => {})
 </script>
 <template>
   <div class="message-item" :class="{ 'is-mine': message.role === 'user' }">
@@ -99,22 +177,29 @@ const handleDislike = () => {
       <!-- 内容 -->
       <div class="bubble markdown-body" v-html="renderedContent"></div>
       <!-- 只在AI助手消息中显示操作按钮和tokens信息 -->
-      <div v-if="message.role === 'assistant' && message.slots === false" class="message-actions">
-        <button class="action-btn">
+      <div v-if="message.role === 'assistant' && message.loading === false" class="message-actions">
+        <button
+          v-if="isLastAssistantMessage"
+          @click="handleRegenerate"
+          data-tooltip="重新生成"
+          class="action-btn"
+        >
           <img src="../assets/imgs/重新生成.png" alt="重新生成" />
         </button>
-        <button class="action-btn" @click="handleCopy">
-          <img :src="isCopied ? successIcon : copyIcon" alt="" />
+        <button class="action-btn" @click="handleCopy" data-tooltip="复制">
+          <img :src="isCopied ? successIcon : copyIcon" alt="复制" />
         </button>
         <button class="action-btn" @click="handleLike">
-          <img :src="isLiked ? Like : Liked" alt="" />
+          <img :src="isLiked ? Like : Liked" alt="喜欢" />
         </button>
         <button class="action-btn" @click="handleDislike">
-          <img :src="isDisliked ? disLike : disLiked" alt="" />
+          <img :src="isDisliked ? disLike : disLiked" alt="不喜欢" />
         </button>
 
         <!-- 添加Tokens信息 -->
-        <span class="tokens-info">添加Tokens信息</span>
+        <span v-if="message.completion_tokens" class="tokens-info">
+          tokens: {{ message.completion_tokens }}, speed: {{ message.speed }} tokens/s
+        </span>
       </div>
     </div>
   </div>
