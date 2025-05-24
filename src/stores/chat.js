@@ -51,6 +51,14 @@ export const useChatStore = defineStore('chat', () => {
     }
   }
 
+  // 获取最新消息
+  const getLastMessage = () => {
+    if (currentConversation.value?.messages.length > 0) {
+      return currentConversation.value.messages[currentConversation.value.messages.length - 1]
+    }
+    return null
+  }
+
   return {
     conversations,
     createConversation,
@@ -59,5 +67,6 @@ export const useChatStore = defineStore('chat', () => {
     addMessage,
     isLoading,
     setIsLoading,
+    getLastMessage,
   }
 })

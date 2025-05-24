@@ -11,59 +11,33 @@ import { useRouter } from 'vue-router'
 import { useChatStore } from '@/stores/chat'
 import { createChatCompletion } from '@/apis/api'
 // import { useSettingStore } from '@/stores/setting'
+import { messageHandler } from '@/apis/messageHandler'
 
 // 获取聊天消息
 const chatStore = useChatStore()
+const isLoading = computed(() => chatStore.isLoading)
 
-// 获取设置neir
-// const settingStore = useSettingStore()
+const handleSend = async (messageContent) => {
+  // 添加用户消息
+  chatStore.addMessage(
+    messageHandler.formatMessage('user', messageContent.text, '', messageContent.files),
+  )
+  // 添加空的消息助手
+  chatStore.addMessage(messageHandler.formatMessage('assistant', '', ''))
 
-// 发送用户输入内容
-const handleSend = async () => {
-  try {
-    chatStore.setIsLoading(true)
+  // 设置loading状态
+  chatStore.setIsLoading(true)
+  const lastMessage = chatStore.getLastMessage()
+  lastMessage.loading = true
 
-    // 调用API获取回复
-    const messages = chatStore.currentMessages.map(({ role, content }) => ({ role, content }))
-    const response = await createChatCompletion(messages)
-    // if (settingStore.settings.stream) {
-    //   const realresponse = response
-    // }
-
-    // 响应处理
-    console.log(response)
-  } catch (error) {
-    console.error('发送错误:', error)
-  } finally {
-    // 重置loading状态
-    chatStore.setIsLoading(false)
-  }
+  // 调用API获得回复
+  // console.log('这是错误', messageContent)
+  const messages = chatStore.currentMessages.map(({ role, content }) => ({ role, content }))
+  const res = await createChatCompletion(messages)
+  console.log('这是结果', res)
 }
 
 const currentMessages = computed(() => chatStore.currentMessages)
-
-// 获取消息容器
-// const messagesContainer = ref(null)
-// 监听消息变化，滚动到底
-// watch(
-//   currentMessages,
-//   () => {
-//     nextTick(() => {
-//       messagesContainer.value.scrollTop = messagesContainer.value.scrollHeight
-//     })
-//   },
-//   { deep: true },
-// )
-
-// onMounted(() => {
-//   nextTick(() => {
-//     messagesContainer.value.scrollTop = messagesContainer.value.scrollHeight
-//   })
-//   // 如果没有对话，则新建
-//   if (chatStore.conversations.length === 0) {
-//     chatStore.createConversation()
-//   }
-// })
 
 // 处理新建对话
 const handleNewChat = () => {}
@@ -141,7 +115,7 @@ const handleBack = () => {
     <!-- 对话框 -->
     <div class="chat-input-container">
       <!-- 对话框组件占位 -->
-      <ChatInput @send="handleSend"></ChatInput>
+      <ChatInput :loading="isLoading" @send="handleSend"></ChatInput>
     </div>
 
     <!-- 设置面板 -->
