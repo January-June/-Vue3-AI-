@@ -1,6 +1,7 @@
 <script setup>
 import { Document, ArrowDown } from '@element-plus/icons-vue'
 import { computed, ref } from 'vue'
+import { renderMarkdown } from '@/apis/markdown'
 
 // 导入图片
 import Like from '../assets/imgs/赞.png'
@@ -36,8 +37,12 @@ const toggleReasoning = () => {
 // reasoning_content 的渲染
 const renderReasoning = computed(() => {
   if (!props.message.reasoning_content) return ''
-  // --------------------------------MarkDown处理占位--------------
-  return ''
+  return renderMarkdown(props.message.reasoning_content)
+})
+
+// 将用户发送的内容转换成HTML
+const renderedContent = computed(() => {
+  return renderMarkdown(props.message.content)
 })
 
 // 处理复制操作
@@ -72,7 +77,7 @@ const handleDislike = () => {
 
       <!-- 消息内容 -->
       <div v-if="message.loading && message.role === 'assistant'" class="thinking-text">
-        <img src="../assets/imgs/加载中2.png" alt="加载" />
+        <img src="../assets/imgs/加载中2.png" alt="加载" class="loading-icon" />
         <span>内容生成中...</span>
       </div>
 
@@ -92,7 +97,9 @@ const handleDislike = () => {
         v-html="renderReasoning"
       ></div>
       <!-- 内容 -->
-      <div class="message-actions">
+      <div class="bubble markdown-body" v-html="renderedContent"></div>
+      <!-- 只在AI助手消息中显示操作按钮和tokens信息 -->
+      <div v-if="message.role === 'assistant' && message.slots === false" class="message-actions">
         <button class="action-btn">
           <img src="../assets/imgs/重新生成.png" alt="重新生成" />
         </button>
