@@ -5,39 +5,94 @@ import ChatMessage from '@/components/ChatMessage.vue'
 import ChatInput from '@/components/ChatInput.vue'
 import SettingPanel from '@/components/SettingPanel.vue'
 import DialogEdit from '@/components/DialogEdit.vue'
-import { computed, ref } from 'vue'
+import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 // 对话有关
-import { useChatStore } from '@/stores/chat'
+import { useChatStore } from '@/stores/chatStore'
 import { createChatCompletion } from '@/apis/api'
-// import { useSettingStore } from '@/stores/setting'
 import { messageHandler } from '@/apis/messageHandler'
+import { useSettingStore } from '@/stores/settingStore'
 
 // 获取聊天消息
 const chatStore = useChatStore()
 const isLoading = computed(() => chatStore.isLoading)
+const currentMessages = computed(() => chatStore.currentMessages)
+// 获取设置内容
+const settingStore = useSettingStore()
 
 const handleSend = async (messageContent) => {
-  // 添加用户消息
-  chatStore.addMessage(
-    messageHandler.formatMessage('user', messageContent.text, '', messageContent.files),
-  )
-  // 添加空的消息助手
-  chatStore.addMessage(messageHandler.formatMessage('assistant', '', ''))
+  try {
+    // 添加用户消息
+    chatStore.addMessage(
+      messageHandler.formatMessage('user', messageContent.text, '', messageContent.files),
+    )
+    // 添加空的消息助手
+    chatStore.addMessage(messageHandler.formatMessage('assistant', '', ''))
 
-  // 设置loading状态
-  chatStore.setIsLoading(true)
-  const lastMessage = chatStore.getLastMessage()
-  lastMessage.loading = true
+    // 设置loading状态
+    chatStore.setIsLoading(true)
+    const lastMessage = chatStore.getLastMessage()
+    lastMessage.loading = true
 
-  // 调用API获得回复
-  // console.log('这是错误', messageContent)
-  const messages = chatStore.currentMessages.map(({ role, content }) => ({ role, content }))
-  const res = await createChatCompletion(messages)
-  console.log('这是结果', res)
+    // 调用API获得回复
+    const messages = chatStore.currentMessages
+      .filter((m) => m.role !== 'system') // 过滤系统消息
+      .map(({ role, content }) => ({ role, content }))
+    const res = await createChatCompletion(messages)
+    console.log('这是结果', res)
+
+    // 返回空数据时处理
+    if (!res.data) {
+      throw new Error('API返回空数据')
+    }
+    // 响应处理
+    await messageHandler.handleResponse(
+      res,
+      settingStore.settings.stream,
+      (content, reasoning_content, tokens, speed) => {
+        // 更新聊天内容
+        chatStore.updateLastMessage(content, reasoning_content, tokens, speed)
+      },
+
+      // 自动滚动到底部
+    )
+    // 重置loading状态
+    // chatStore.setIsLoading(false)
+    // chatStore.getLastMessage().loading = false
+  } catch (error) {
+    console.error('请求失败:', error)
+    chatStore.updateLastMessage('[错误] 请求处理失败: ' + error.message, '', 0, 0)
+  } finally {
+    // 重置loading状态
+    chatStore.setIsLoading(false)
+    const lastMessage = chatStore.getLastMessage()
+    if (lastMessage) lastMessage.loading = false
+  }
 }
 
-const currentMessages = computed(() => chatStore.currentMessages)
+// 获取消息容器
+const messageContainer = ref(null)
+// 监听消息变化，滑动到低
+watch(
+  currentMessages,
+  () => {
+    nextTick(() => {
+      messageContainer.value.scrollTop = messageContainer.value.scrollHeight
+    })
+  },
+  { deep: true },
+)
+
+onMounted(() => {
+  // 每次刷新页面时，将消息容器滑动到底
+  nextTick(() => {
+    messageContainer.value.scrollTop = messageContainer.value.scrollHeight
+  })
+  // 没有对话时，默认新建一个
+  if (chatStore.conversations.length === 0) {
+    chatStore.createConversation()
+  }
+})
 
 // 处理新建对话
 const handleNewChat = () => {}
@@ -89,7 +144,7 @@ const handleBack = () => {
     </div>
 
     <!-- 主体 -->
-    <div class="chat-body">
+    <div class="chat-body" ref="messageContainer">
       <!-- 消息容器组件占位 -->
       <template v-if="currentMessages.length > 0">
         <ChatMessage
@@ -97,13 +152,13 @@ const handleBack = () => {
           :key="message.id"
           :message="message"
           :is-last-assistant-message="
-            index === currentMessages.length - 1 && message.rol === 'assistant'
+            index === currentMessages.length - 1 && message.role === 'assistant'
           "
           @regenerate="handleRegenerate"
         ></ChatMessage>
       </template>
       <!-- 列表为空 -->
-      <div class="empty-state">
+      <div v-else class="empty-state">
         <div class="empty-content">
           <img src="../assets//imgs/对话.png" alt="对话" class="empty-icon" />
           <h2>开始对话</h2>
@@ -119,11 +174,9 @@ const handleBack = () => {
     </div>
 
     <!-- 设置面板 -->
-    <!-- 设置组件占位 -->
     <SettingPanel ref="settingDrawer"></SettingPanel>
 
     <!-- 添加对话框组件 -->
-    <!-- 对话框组件占位 -->
     <DialogEdit></DialogEdit>
   </div>
 </template>

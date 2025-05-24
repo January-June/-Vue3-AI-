@@ -1,5 +1,5 @@
 import instance from '@/utils/request'
-import { useSettingStore } from '@/stores/setting'
+import { useSettingStore } from '@/stores/settingStore'
 
 export const createChatCompletion = (messages) => {
   const settingStore = useSettingStore()
@@ -13,14 +13,19 @@ export const createChatCompletion = (messages) => {
     top_k: settingStore.settings.topK,
   }
 
-  return instance({
-    url: '/chat/completions',
-    method: 'POST',
-    headers: {
-      Authorization: `Bearer ${settingStore.settings.apiKey}`,
-      'Content-Type': 'application/json',
+  return instance(
+    {
+      url: '/chat/completions',
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${settingStore.settings.apiKey}`,
+        'Content-Type': 'application/json',
+      },
+      data: requestData,
     },
-    data: requestData,
-  })
-
+    {
+      responseType: settingStore.settings.stream ? 'arraybuffer' : 'json', // 关键配置
+      timeout: settingStore.settings.stream ? 30000 : 30000, // 流式请求延长超时
+    },
+  )
 }

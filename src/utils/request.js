@@ -2,7 +2,7 @@ import axios from 'axios'
 
 const instance = axios.create({
   baseURL: 'https://api.siliconflow.cn/v1',
-  timeout: 5000,
+  timeout: 30000,
 })
 // 添加请求拦截器
 instance.interceptors.request.use(

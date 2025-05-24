@@ -1,7 +1,7 @@
 <script setup>
 import { ref, computed, watch } from 'vue'
 import { QuestionFilled } from '@element-plus/icons-vue'
-import { useSettingStore, modelOptions } from '@/stores/setting'
+import { useSettingStore, modelOptions } from '@/stores/settingStore'
 
 const settingStore = useSettingStore()
 // 控制抽屉

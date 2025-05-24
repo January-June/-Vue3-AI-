@@ -59,6 +59,18 @@ export const useChatStore = defineStore('chat', () => {
     return null
   }
 
+  // 更新消息
+  const updateLastMessage = (content, reasoning_content, completion_tokens, speed) => {
+    if (currentConversation.value?.messages.length > 0) {
+      const lastMessage =
+        currentConversation.value.messages[currentConversation.value.messages.length - 1]
+      lastMessage.content = content
+      lastMessage.reasoning_content = reasoning_content
+      lastMessage.completion_tokens = completion_tokens
+      lastMessage.speed = speed
+    }
+  }
+
   return {
     conversations,
     createConversation,
@@ -68,5 +80,6 @@ export const useChatStore = defineStore('chat', () => {
     isLoading,
     setIsLoading,
     getLastMessage,
+    updateLastMessage,
   }
 })

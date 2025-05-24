@@ -1,6 +1,6 @@
 <script setup>
 import { Document, ArrowDown } from '@element-plus/icons-vue'
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 
 // 导入图片
 import Like from '../assets/imgs/赞.png'
@@ -10,10 +10,35 @@ import disLiked from '../assets/imgs/踩.png'
 import successIcon from '../assets/imgs/成功.png'
 import copyIcon from '../assets/imgs/复制.png'
 
+const props = defineProps({
+  message: {
+    type: Object,
+    required: true,
+  },
+  isLastAssistantMessage: {
+    type: Boolean,
+    default: false,
+  },
+})
+
 // 定义状态
 const isLiked = ref(false)
 const isDisliked = ref(false)
 const isCopied = ref(false)
+
+// 展开折叠状态
+const isReasoningExpanded = ref(true)
+// 切换展开折叠状态
+const toggleReasoning = () => {
+  isReasoningExpanded.value = !isReasoningExpanded.value
+}
+
+// reasoning_content 的渲染
+const renderReasoning = computed(() => {
+  if (!props.message.reasoning_content) return ''
+  // --------------------------------MarkDown处理占位--------------
+  return ''
+})
 
 // 处理复制操作
 const handleCopy = () => {}
@@ -27,39 +52,45 @@ const handleDislike = () => {
 }
 </script>
 <template>
-  <div class="message-item">
+  <div class="message-item" :class="{ 'is-mine': message.role === 'user' }">
     <div class="content">
       <!-- 文件预览区域 -->
-      <div class="files-container">
-        <div class="file-item">
+      <div v-if="message.files && message.files.length > 0" class="files-container">
+        <div v-for="file in message.files" :key="file.url" class="file-item">
           <!-- 图片预览 -->
-          <div class="img-preview">
-            <img src="#" alt="" />
+          <div v-if="file.type === 'image'" class="img-preview">
+            <img :src="file.url" :alt="file.name" />
           </div>
           <!-- 文件预览 -->
-          <div class="file-preview">
+          <div v-else class="file-preview">
             <el-icon><Document /></el-icon>
-            <span class="file-name">文件名</span>
-            <span class="file-size">10KB</span>
+            <span class="file-name">{{ file.name }}</span>
+            <span class="file-size">{{ file.size }}KB</span>
           </div>
         </div>
       </div>
 
       <!-- 消息内容 -->
-      <div class="thinking-text">
+      <div v-if="message.loading && message.role === 'assistant'" class="thinking-text">
         <img src="../assets/imgs/加载中2.png" alt="加载" />
         <span>内容生成中...</span>
       </div>
 
       <!-- 按钮 -->
-      <div class="reason-toggle">
-        <img src="../assets/imgs/深度思考.png" alt="" />
+      <div v-if="message.reasoning_content" class="reason-toggle" @click="toggleReasoning">
+        <img src="../assets/imgs/深度思考.png" alt="思考" />
         <span>深度思考</span>
-        <el-icon class="toggle-icon"><ArrowDown /></el-icon>
+        <el-icon class="toggle-icon" :class="{ 'is-expanded': isReasoningExpanded }"
+          ><ArrowDown
+        /></el-icon>
       </div>
 
       <!-- reason内容 -->
-      <div class="reason markdown-body"></div>
+      <div
+        v-if="message.reasoning_content && isReasoningExpanded"
+        class="reason markdown-body"
+        v-html="renderReasoning"
+      ></div>
       <!-- 内容 -->
       <div class="message-actions">
         <button class="action-btn">
