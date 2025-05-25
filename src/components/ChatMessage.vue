@@ -1,6 +1,6 @@
 <script setup>
 import { Document, ArrowDown } from '@element-plus/icons-vue'
-import { computed, onMounted, onUnmounted, ref } from 'vue'
+import { computed, ref } from 'vue'
 import { renderMarkdown } from '@/apis/markdown'
 
 // 导入图片
@@ -40,7 +40,7 @@ const renderReasoning = computed(() => {
   return renderMarkdown(props.message.reasoning_content)
 })
 
-// 将用户发送的内容转换成HTML
+// 将内容转换成HTML
 const renderedContent = computed(() => {
   return renderMarkdown(props.message.content)
 })
@@ -67,61 +67,57 @@ const handleCopy = async () => {
   }
 }
 
-// 处理复制代码块操作
-const handleCodeCopy = async (event) => {
-  // 查找最近的代码块
-  const codeBlock = event.target.closest('.code-block')
-  // 提取代码内容
-  const code = codeBlock.querySelector('code').textContent
+// 点击容器事件处理
+const handleCopyClick = (event) => {
+  // 处理主题切换
+  const themeBtn = event.target.closest('[data-action="theme"]')
+  if (themeBtn) {
+    return handleThemeToggle(themeBtn)
+  }
 
-  try {
-    // 写入剪贴板
-    await navigator.clipboard.writeText(code)
-    console.log('复制代码块成功！！')
-    // 添加复制成功的提示占位---------------------------------------------
-  } catch (error) {
-    console.log('复制代码块失败:', error)
+  // 处理代码块复制操作
+  const copyBtn = event.target.closest('[data-action="copy"]')
+  if (copyBtn) {
+    return handleCodeCopy(copyBtn)
   }
 }
 
-// 事件监听
-onMounted(() => {
-  // 监听DOM变化
-  const observer = new MutationObserver((mutations) => {
-    mutations.forEach((mutation) => {
-      if (mutation.addedNodes.length) {
-        const codeBlocks = document.querySelectorAll('.code-block')
-        codeBlocks.forEach((block) => {
-          const copyBtn = block.querySelector('[data-action="copy"]')
-          // const themeBtn = block.querySelector('[data-action="theme"]')
+// 处理主题切换
+const handleThemeToggle = async (themeBtn) => {
+  const codeBlock = themeBtn.closest('.code-block')
+  const themeIcon = themeBtn.querySelector('img')
+  if (!codeBlock || !themeIcon) return
 
-          if (copyBtn && !copyBtn._hasListener) {
-            copyBtn.addEventListener('click', handleCodeCopy)
-            copyBtn._hasListener = true
-            console.log('添加了事件监听')
-          }
-        })
-      }
-    })
-  })
-  // 开始观察
-  observer.observe(document.body, {
-    childList: true,
-    subtree: true,
-  })
+  const isDark = !codeBlock.classList.toggle('dark-theme')
 
-  // 组件卸载时清理
-  onUnmounted(() => {
-    observer.disconnect()
-    const codeBlock = document.querySelectorAll('.code-block')
-    codeBlock.forEach((block) => {
-      const copyBtn = block.querySelector('[data-action]="copy]"')
-      // const themeBtn = block.querySelector('[data-action]="theme"')
+  themeIcon.src = isDark ? themeIcon.dataset.darkIcon : themeIcon.dataset.lightIcon
+}
 
-      copyBtn?.removeEventListener('click', handleCodeCopy)
-    })
-  })
-})
+// 处理代码块复制
+const handleCodeCopy = async (copyBtn) => {
+  const codeBlock = copyBtn.closest('.code-block')
+  const copyIcon = copyBtn.querySelector('img')
+  const content = codeBlock?.querySelector('code')?.innerText
+  if (!content || !copyIcon) return
+
+  try {
+    // 锁定按钮状态
+    copyIcon.style.pointerEvents = 'none'
+    // 复制到剪切板
+    await navigator.clipboard.writeText(content)
+    copyIcon.src = copyIcon.dataset.successIcon
+    // 更改图标状态
+    setTimeout(() => {
+      copyIcon.src = copyIcon.dataset.copyIcon
+      copyIcon.style.pointerEvents = 'auto'
+    }, 1500)
+  } catch (error) {
+    console.error('复制代码块失败:', error)
+    copyIcon.style.pointerEvents = 'auto'
+    copyIcon.src = copyIcon.dataset.copyIcon
+    // 可选：显示错误提示
+  }
+}
 
 // 处理喜欢和不喜欢操作
 const handleLike = () => {
@@ -130,9 +126,6 @@ const handleLike = () => {
 const handleDislike = () => {
   isDisliked.value = !isDisliked.value
 }
-
-// 事件监听的方式
-onMounted(() => {})
 </script>
 <template>
   <div class="message-item" :class="{ 'is-mine': message.role === 'user' }">
@@ -175,7 +168,10 @@ onMounted(() => {})
         v-html="renderReasoning"
       ></div>
       <!-- 内容 -->
-      <div class="bubble markdown-body" v-html="renderedContent"></div>
+      <!-- 事件委托 -->
+      <div class="markdown-container" @click="handleCopyClick">
+        <div class="bubble markdown-body" v-html="renderedContent"></div>
+      </div>
       <!-- 只在AI助手消息中显示操作按钮和tokens信息 -->
       <div v-if="message.role === 'assistant' && message.loading === false" class="message-actions">
         <button
