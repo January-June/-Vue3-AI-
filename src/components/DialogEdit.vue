@@ -1,17 +1,23 @@
 <script setup>
 import { ref } from 'vue'
 import { WarningFilled } from '@element-plus/icons-vue'
-// import { ElMessage } from 'element-plus'
+import { ElMessage } from 'element-plus'
+import { useChatStore } from '@/stores/chatStore'
 
 const dialogVisible = ref(false)
 const dialogType = ref('edit')
 const inputTitle = ref(null)
+const chatStore = useChatStore()
+const currentConversionId = ref(null)
 
-const openDialog = (type = 'edit') => {
+// 打开对话框
+const openDialog = (conversationId, type = 'edit') => {
+  currentConversionId.value = conversationId
   dialogType.value = type
 
   if (type === 'edit') {
-    inputTitle.value = ''
+    const conversation = chatStore.conversations.find((item) => item.id === conversationId)
+    inputTitle.value = conversation?.title || ''
   }
   dialogVisible.value = true
 }
@@ -20,14 +26,17 @@ const openDialog = (type = 'edit') => {
 const handleConfirm = () => {
   if (dialogType.value === 'edit') {
     if (!inputTitle.value) {
-      // ElMessage('标题不能为空！')
+      ElMessage('标题不能为空！')
       console.log('编辑逻辑')
+      return
     }
+    chatStore.updateConversionTitle(currentConversionId.value, inputTitle.value.trim())
+    ElMessage.success('修改成功！')
     // 修改逻辑
   } else {
     // 删除逻辑
-    // ElMessage('删除逻辑')
-    console.log('删除逻辑')
+    chatStore.deleteConversion(currentConversionId.value)
+    ElMessage.success('删除成功！')
   }
 
   dialogVisible.value = false
@@ -49,6 +58,9 @@ defineExpose({
     v-model="dialogVisible"
     :title="dialogType === 'edit' ? '编辑对话名称' : '删除对话'"
     width="30%"
+    :show-close="false"
+    :close-on-click-modal="false"
+    :close-on-press-escape="false"
   >
     <!-- 编辑模式显示输入框 -->
     <template v-if="dialogType === 'edit'">

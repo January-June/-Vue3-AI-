@@ -1,5 +1,6 @@
 <script setup>
 import { ref } from 'vue'
+import { Close, Document } from '@element-plus/icons-vue'
 
 const props = defineProps({
   loading: {
@@ -14,12 +15,6 @@ const fileList = ref([])
 
 // 定义组件事件
 const emit = defineEmits(['send'])
-
-// 处理取消文件
-const handleFileRemove = () => {}
-
-// 处理文件上传
-const handleFileUpload = () => {}
 
 // 处理消息发送
 const handleSend = () => {
@@ -42,25 +37,50 @@ const handleNewline = (e) => {
   e.preventDefault() // 阻止默认的Enter发送
   inputValue.value += '\n' // 添加换行符
 }
+
+// 处理文件上传
+const handleFileUpload = (uploadFile) => {
+  // 确保获取到的是文件对象
+  const file = uploadFile.raw
+  if (!file) return false
+
+  fileList.value.push({
+    name: file.name,
+    url: URL.createObjectURL(file),
+    type: file.type.startsWith('image/') ? 'image' : 'file',
+    size: file.size,
+  })
+  return false // 阻止自动上传
+}
+
+// 处理移除文件
+const handleFileRemove = (file) => {
+  const index = fileList.value.findIndex((item) => item.url === file.url)
+  if (index !== -1) {
+    URL.revokeObjectURL(fileList.value[index].url)
+    fileList.value.splice(index, 1)
+  }
+  console.log('移除文件成功')
+}
 </script>
 <template>
   <div class="chat-input-wrapper">
     <!-- 文件预览区 -->
-    <div class="preview-area">
-      <div class="preview-item">
+    <div v-if="fileList.length > 0" class="preview-area">
+      <div v-for="file in fileList" :key="file.url" class="preview-item">
         <!-- 图片预览区 -->
-        <div class="img-preview">
-          <img src="#" alt="" />
-          <div class="remove-btn" @click="handleFileRemove">
+        <div v-if="file.type === 'image'" class="img-preview">
+          <img :src="file.url" :alt="file.name" />
+          <div class="remove-btn" @click="handleFileRemove(file)">
             <el-icon><Close /></el-icon>
           </div>
         </div>
         <!-- 文件预览区 -->
-        <div class="file-preview">
+        <div v-else class="file-preview">
           <el-icon><Document /></el-icon>
-          <span class="file-name">文件名</span>
-          <span class="file-size">10KB</span>
-          <div class="remove-btn" @click="handleFileRemove">
+          <span class="file-name">{{ file.name }}</span>
+          <span class="file-size">{{ (file.size / 1024).toFixed(1) }}KB</span>
+          <div class="remove-btn" @click="handleFileRemove(file)">
             <el-icon><Close /></el-icon>
           </div>
         </div>

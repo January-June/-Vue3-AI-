@@ -71,6 +71,36 @@ export const useChatStore = defineStore('chat', () => {
     }
   }
 
+  // 修改对话标题
+  const updateConversionTitle = (conversationId, newTitle) => {
+    const conversation = conversations.value.find((item) => item.id === conversationId)
+    if (conversation) {
+      conversation.title = newTitle
+    }
+  }
+
+  // 删除对话
+  const deleteConversion = (conversationId) => {
+    const index = conversations.value.findIndex((item) => item.id === conversationId)
+    if (index !== -1) {
+      conversations.value.splice(index, 1)
+
+      // 如果没有对话了则新建
+      if (conversations.value.length === 0) {
+        createConversation()
+      }
+    }
+    // 如果删除当前对话，则切换到第一个对话
+    else if (conversationId === currentConversationId.value) {
+      currentConversationId.value = conversations.value[0].id
+    }
+  }
+
+  // 切换对话
+  const switchConversion = (conversationId) => {
+    currentConversationId.value = conversationId
+  }
+
   return {
     conversations,
     createConversation,
@@ -81,5 +111,9 @@ export const useChatStore = defineStore('chat', () => {
     setIsLoading,
     getLastMessage,
     updateLastMessage,
+    updateConversionTitle,
+    deleteConversion,
+    switchConversion,
+    currentConversationId,
   }
 })

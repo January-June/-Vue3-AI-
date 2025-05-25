@@ -1,15 +1,56 @@
 <script setup>
 import { Plus } from '@element-plus/icons-vue'
 import DialogEdit from '@/components/DialogEdit.vue'
-import { ref } from 'vue'
+import { onMounted, onUnmounted, ref } from 'vue'
+import { useChatStore } from '@/stores/chatStore'
+import { ElMessage } from 'element-plus'
 
 // 控制组件显示
 const isVisiable = ref(false)
 const toggle = () => {
   isVisiable.value = !isVisiable.value
 }
-
 const dialogEdit = ref(null)
+
+// 控制会话内容
+const chatStore = useChatStore()
+
+// 格式化标题
+const formatTitle = (title) => {
+  return title.length > 4 ? title.slice(0, 4) + '...' : title
+}
+
+// 处理新建对话
+const handleNewChat = () => {
+  chatStore.createConversation()
+  isVisiable.value = false
+  ElMessage('新建成功')
+}
+
+// 处理切换对话
+const handleSwitchChat = (conversationId) => {
+  chatStore.switchConversion(conversationId)
+  isVisiable.value = false
+}
+
+// 处理不在弹框内的点击事件
+const hanleClickOutside = (event) => {
+  const wrapper = document.querySelector('.popu-wrapper')
+  // 当点击的位置不在弹框内部，关闭弹框
+  if (wrapper && !wrapper.contains(event.target)) {
+    isVisiable.value = false
+  }
+}
+
+// 挂载时监听点击事件
+onMounted(() => {
+  document.addEventListener('click', hanleClickOutside)
+})
+
+// 卸载时移除事件监听
+onUnmounted(() => {
+  document.removeEventListener('click', hanleClickOutside)
+})
 </script>
 
 <template>
@@ -23,22 +64,34 @@ const dialogEdit = ref(null)
     >
       <div class="popu-menu" v-show="isVisiable">
         <div class="menu-section">
-          <el-button class="new-chat-btn" :icon="Plus">新建对话</el-button>
+          <el-button class="new-chat-btn" @click="handleNewChat" :icon="Plus">新建对话</el-button>
         </div>
         <div class="divider"></div>
         <div class="menu-section">
           <div class="section-title">历史对话</div>
           <div class="history-list">
-            <div class="menu-item">
+            <div
+              v-for="conversion in chatStore.conversations"
+              :key="conversion.id"
+              class="menu-item"
+              :class="{ active: conversion.id === chatStore.currentConversationId }"
+              @click="handleSwitchChat(conversion.id)"
+            >
               <div class="item-content">
                 <img src="../assets/imgs/对话.png" alt="对话" />
-                <span title="会话标题"></span>
+                <span :title="conversion.title">{{ formatTitle(conversion.title) }}</span>
               </div>
               <div class="item-actions">
-                <button class="action-btn" @click="dialogEdit.openDialog('edit')">
+                <button
+                  class="action-btn"
+                  @click.stop="dialogEdit.openDialog(conversion.id, 'edit')"
+                >
                   <img src="../assets/imgs/编辑.png" alt="编辑" />
                 </button>
-                <button class="action-btn" @click="dialogEdit.openDialog('delete')">
+                <button
+                  class="action-btn"
+                  @click.stop="dialogEdit.openDialog(conversion.id, 'delete')"
+                >
                   <img src="../assets/imgs/删除.png" alt="删除" />
                 </button>
               </div>
@@ -50,7 +103,7 @@ const dialogEdit = ref(null)
   </div>
 
   <!-- 添加对话框组件占位 -->
-  <DialogEdit ref="dialogEdit"> </DialogEdit>
+  <DialogEdit ref="dialogEdit" />
 </template>
 
 <style lang="scss" scoped>
