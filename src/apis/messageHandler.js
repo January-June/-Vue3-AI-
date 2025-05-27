@@ -11,66 +11,52 @@ export const messageHandler = {
       loading: false,
     }
   },
-  async handleStreamResponse(res, callback) {
-    const data = res.data
-    // 流式响应处理
-    const lines = data.split('\n').filter((line) => line.trim())
+  // 处理流式响应
+  async handleStreamResponse(response, updateCallback) {
+    const reader = response.body.getReader()
+    const decoder = new TextDecoder()
     let accumulatedContent = ''
     let accumulatedReasoning = ''
-    let lastTokens = 0
-    let lastTime = Date.now()
+    let startTime = Date.now()
 
-    // 添加调试日志
-    // console.groupCollapsed('[Stream] Received chunks')
-    // data.split('\n').forEach((line, index) => {
-    //   console.log(`Chunk ${index}:`, line)
-    // })
-    // console.groupEnd()
+    while (true) {
+      const { done, value } = await reader.read()
+      if (done) break
 
-    for (const line of lines) {
-      if (!line.startsWith('data: ')) continue
+      const chunk = decoder.decode(value)
+      const lines = chunk.split('\n').filter((line) => line.trim() !== '')
 
-      const chunk = line.replace('data: ', '').trim()
-      if (chunk === '[DONE]') break
+      for (const line of lines) {
+        if (line === 'data: [DONE]') continue
+        if (line.startsWith('data: ')) {
+          const data = JSON.parse(line.slice(5))
+          const content = data.choices[0].delta.content || ''
+          const reasoning = data.choices[0].delta.reasoning_content || ''
 
-      try {
-        const parsed = JSON.parse(chunk)
-        const delta = parsed.choices[0]?.delta || {}
+          accumulatedContent += content
+          accumulatedReasoning += reasoning
 
-        // 累积内容
-        if (typeof delta.content === 'string') {
-          accumulatedContent += delta.content
+          // console.log(content)
+
+          // 通过回调更新消息
+          updateCallback(
+            accumulatedContent,
+            accumulatedReasoning,
+            data.usage?.completion_tokens || 0,
+            ((data.usage?.completion_tokens || 0) / ((Date.now() - startTime) / 1000)).toFixed(2),
+          )
         }
-        if (typeof delta.reasoning_content === 'string') {
-          accumulatedReasoning += delta.reasoning_content
-        }
-
-        // 计算速度
-        const currentTime = Date.now()
-        const timeDiff = (currentTime - lastTime) / 1000
-        const currentTokens = parsed.usage?.completion_tokens || 0
-        const speed = timeDiff > 0 ? (currentTokens - lastTokens) / timeDiff : 0
-
-        // 更新回调
-        callback(accumulatedContent, accumulatedReasoning, parsed.usage?.total_tokens || 0, speed)
-
-        // 更新状态
-        lastTokens = currentTokens
-        lastTime = currentTime
-      } catch (e) {
-        console.error('Error parsing stream chunk:', e)
       }
     }
   },
 
-  handleNormalResponse(res, callback) {
-    // 非流式响应处理
-    const data = res.data
-    callback(
-      data.choices[0].message.content,
-      data.choices[0].message.reasoning_content || '',
-      data.usage.completion_tokens,
-      (data.speed = 0),
+  // 处理非流式响应
+  handleNormalResponse(response, updateCallback) {
+    updateCallback(
+      response.choices[0].message.content,
+      response.choices[0].message.reasoning_content || '',
+      response.usage.completion_tokens,
+      response.speed,
     )
   },
 

@@ -35,16 +35,10 @@ const handleSend = async (messageContent) => {
     lastMessage.loading = true
 
     // 调用API获得回复
-    const messages = chatStore.currentMessages
-      .filter((m) => m.role !== 'system') // 过滤系统消息
-      .map(({ role, content }) => ({ role, content }))
+    const messages = chatStore.currentMessages.map(({ role, content }) => ({ role, content }))
     const res = await createChatCompletion(messages)
     console.log('这是结果', res)
 
-    // 返回空数据时处理
-    if (!res.data) {
-      throw new Error('API返回空数据')
-    }
     // 响应处理
     await messageHandler.handleResponse(
       res,
@@ -52,7 +46,6 @@ const handleSend = async (messageContent) => {
       (content, reasoning_content, tokens, speed) => {
         // 更新聊天内容
         chatStore.updateLastMessage(content, reasoning_content, tokens, speed)
-        // console.log(chatStore.currentMessages)
       },
     )
   } catch (error) {
