@@ -19,7 +19,7 @@ export const useSettingStore = defineStore(
     }
   },
   {
-    presist: true,
+    persist: true,
   },
 )
 

@@ -211,6 +211,7 @@ const handleFileRemove = (file) => {
 
   /* 自定义输入框样式 */
   :deep(.el-textarea__inner) {
+    // width: 800px;
     border-radius: 8px;
     resize: none;
     border: none;

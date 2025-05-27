@@ -185,10 +185,10 @@ const handleDislike = () => {
         <button class="action-btn" @click="handleCopy" data-tooltip="复制">
           <img :src="isCopied ? successIcon : copyIcon" alt="复制" />
         </button>
-        <button class="action-btn" @click="handleLike">
+        <button class="action-btn" @click="handleLike" data-tooltip="喜欢">
           <img :src="isLiked ? Like : Liked" alt="喜欢" />
         </button>
-        <button class="action-btn" @click="handleDislike">
+        <button class="action-btn" @click="handleDislike" data-tooltip="不喜欢">
           <img :src="isDisliked ? disLike : disLiked" alt="不喜欢" />
         </button>
 
@@ -234,17 +234,17 @@ const handleDislike = () => {
       transition: background-color 0.2s;
 
       img {
-        width: 14px;
-        height: 14px;
+        width: 18px;
+        height: 18px;
       }
 
       span {
-        font-size: 13px;
+        font-size: 15px;
         color: #3f7af1;
       }
 
       .toggle-icon {
-        font-size: 12px;
+        font-size: 16px;
         color: #3f7af1;
         transition: transform 0.2s;
 
@@ -265,7 +265,7 @@ const handleDislike = () => {
       background-color: #ffffff; // 浅灰色背景，类似引用块
       border-left: 3px solid #dfe2e5; // 左侧边框，是引用块的特征
       color: #8b8b8b; // 文字颜色设置为深灰色
-      font-size: 14px; // 字体大小稍小于正文
+      font-size: 15px; // 字体大小稍小于正文
       line-height: 1.6; // 行高适中，提高可读性
 
       // 处理内部段落的样式
@@ -458,8 +458,8 @@ const handleDislike = () => {
     // 添加操作按钮容器样式
     .message-actions {
       display: flex;
-      gap: 0.5rem;
-      margin-top: 0.5rem;
+      gap: 0.4rem;
+      margin-top: 0.3rem;
       padding-left: 1rem;
 
       .action-btn {
@@ -477,8 +477,8 @@ const handleDislike = () => {
         position: relative; /* 为 tooltip 定位做准备 */
 
         img {
-          width: 1rem;
-          height: 1rem;
+          width: 1.2rem;
+          height: 1.2rem;
           opacity: 1;
           transition: filter 0.2s;
         }
@@ -526,9 +526,9 @@ const handleDislike = () => {
         display: flex;
         gap: 0.5rem;
         color: var(--text-color-secondary);
-        font-size: 0.75rem;
+        font-size: 0.9rem;
         background-color: #f3f4f6;
-        padding: 0.25rem 0.5rem;
+        padding: 0.2rem 0.4rem;
         border-radius: 0.25rem;
       }
     }
@@ -540,11 +540,11 @@ const handleDislike = () => {
     gap: 8px;
     padding: 0.75rem 1rem;
     color: #6b7280;
-    font-size: 0.875rem;
+    font-size: 1rem;
 
     .loading-icon {
-      width: 16px;
-      height: 16px;
+      width: 18px;
+      height: 18px;
       animation: spin 1s linear infinite;
     }
   }

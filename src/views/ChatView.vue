@@ -1,5 +1,4 @@
 <script setup>
-import { Plus } from '@element-plus/icons-vue'
 import PopuMenu from '@/components/PopuMenu.vue'
 import ChatMessage from '@/components/ChatMessage.vue'
 import ChatInput from '@/components/ChatInput.vue'
@@ -19,6 +18,8 @@ const isLoading = computed(() => chatStore.isLoading)
 const currentMessages = computed(() => chatStore.currentMessages)
 // 获取设置内容
 const settingStore = useSettingStore()
+
+const dialogEdit = ref(null)
 
 const handleSend = async (messageContent) => {
   try {
@@ -102,6 +103,13 @@ const handleRegenerate = async () => {
   }
 }
 
+// 获取当前对话标题
+const currentTitle = computed(() => chatStore.currentConversation?.title || 'DeepSeek Chat')
+// 格式化标题
+const formatTitle = (title) => {
+  return title.length > 4 ? title.slice(0, 4) + '...' : title
+}
+
 // 控制弹窗
 const pupoMenu = ref(null)
 const settingDrawer = ref(null)
@@ -124,8 +132,11 @@ const handleBack = () => {
         <el-button class="new-chat-btn" :icon="Plus" @click="handleNewChat">新建对话</el-button>
         <div class="divider"></div>
         <div class="title-wrapper">
-          <h1 class="chat-title">对话标题</h1>
-          <button class="edit-btn" @click="DialogEdit">
+          <h1 class="chat-title">{{ formatTitle(currentTitle) }}</h1>
+          <button
+            class="edit-btn"
+            @click="dialogEdit.openDialog(chatStore.currentConversationId, 'edit')"
+          >
             <img src="../assets/imgs/编辑.png" alt="编辑对话" />
           </button>
         </div>
@@ -179,7 +190,7 @@ const handleBack = () => {
     <SettingPanel ref="settingDrawer"></SettingPanel>
 
     <!-- 添加对话框组件 -->
-    <DialogEdit></DialogEdit>
+    <DialogEdit ref="dialogEdit"></DialogEdit>
   </div>
 </template>
 
@@ -287,8 +298,8 @@ const handleBack = () => {
 
       .edit-btn {
         opacity: 0;
-        width: 1rem;
-        height: 1rem;
+        width: 1.5rem;
+        height: 1.5rem;
         padding: 0;
         border: none;
         background: none;
@@ -356,7 +367,7 @@ const handleBack = () => {
   background-color: var(--bg-color-secondary); /* 使用主题变量设置背景色 */
 
   /* 设置最大宽度和居中对齐，与输入框保持一致 */
-  max-width: 796px; /* 设置最大宽度 */
+  max-width: 850px; /* 设置最大宽度 */
   min-width: 0; /* 设置最小宽度 */
   margin: 0 auto; /* 水平居中 */
   width: 100%; /* 在最大宽度范围内占满宽度 */
@@ -388,21 +399,21 @@ const handleBack = () => {
     text-align: center;
 
     .empty-icon {
-      width: 64px;
-      height: 64px;
+      width: 94px;
+      height: 94px;
       opacity: 0.6;
-      margin-bottom: 1.5rem;
+      margin-bottom: 1rem;
     }
 
     h2 {
-      font-size: 1.5rem;
+      font-size: 1.6rem;
       font-weight: 500;
       color: var(--text-color-primary);
       margin-bottom: 0.5rem;
     }
 
     p {
-      font-size: 1rem;
+      font-size: 1.1rem;
       color: var(--text-color-secondary);
       margin: 0;
     }
@@ -421,7 +432,7 @@ const handleBack = () => {
   // padding-top: 0; /* 移除顶部内边距，只保留底部和左右的间距 */
 
   /* 添加最大宽度和居中对齐 */
-  max-width: 796px; /* 设置最大宽度 */
+  max-width: 850px; /* 设置最大宽度 */
   margin: 0 auto; /* 水平居中 */
   width: 100%; /* 在最大宽度范围内占满宽度 */
 }

@@ -119,7 +119,7 @@ export const useChatStore = defineStore(
       currentConversationId,
     }
   },
-  {
-    persist: true,
-  },
+  // {
+  //   persist: true
+  // },
 )
