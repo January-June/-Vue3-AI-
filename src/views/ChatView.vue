@@ -91,7 +91,9 @@ onMounted(() => {
 })
 
 // 处理新建对话
-const handleNewChat = () => {}
+const handleNewChat = () => {
+  chatStore.createConversation()
+}
 
 // 处理重新生成对话
 const handleRegenerate = async () => {
