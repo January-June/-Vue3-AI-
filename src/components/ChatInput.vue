@@ -215,6 +215,7 @@ const handleFileRemove = (file) => {
     resize: none;
     border: none;
     box-shadow: none;
+    font-size: 16px;
 
     &:focus {
       border: none;
@@ -227,7 +228,7 @@ const handleFileRemove = (file) => {
     display: flex; /* 使用弹性布局 */
     justify-content: flex-end; /* 按钮靠右对齐 */
     margin-top: 0.25rem; /* 与输入框的上方间距 */
-    gap: 0.5rem; /* 按钮之间的间距 */
+    gap: 0.4rem; /* 按钮之间的间距 */
     align-items: center; /* 垂直居中对齐，让分隔线居中 */
 
     .upload-btn {
@@ -236,7 +237,7 @@ const handleFileRemove = (file) => {
 
     /* 分隔线样式 */
     .divider {
-      height: 1rem; /* 分隔线高度16px */
+      height: 1.5rem; /* 分隔线高度16px */
       width: 1px; /* 分隔线宽度1px */
       background-color: var(--border-color); /* 使用主题变量设置颜色 */
       margin: 0; /* 重置所有边距 */
@@ -246,8 +247,8 @@ const handleFileRemove = (file) => {
 
     /* 通用按钮样式 */
     .action-btn {
-      width: 1.75rem; /* 默认按钮宽度28px */
-      height: 1.75rem; /* 默认按钮高度28px */
+      width: 2.5rem; /* 默认按钮宽度28px */
+      height: 2.5rem; /* 默认按钮高度28px */
       border: none; /* 移除边框 */
       background: none; /* 移除背景色 */
       padding: 0; /* 移除内边距 */
@@ -260,8 +261,8 @@ const handleFileRemove = (file) => {
 
       /* 按钮内图标样式 */
       img {
-        width: 1rem; /* 默认图标宽度16px */
-        height: 1rem; /* 默认图标高度16px */
+        width: 1.5rem; /* 默认图标宽度16px */
+        height: 1.5rem; /* 默认图标高度16px */
       }
 
       /* 按钮悬停效果 */
@@ -275,8 +276,8 @@ const handleFileRemove = (file) => {
         height: 2rem; /* 发送按钮高度32px */
 
         img {
-          width: 1.25rem; /* 发送按钮图标宽度20px */
-          height: 1.25rem; /* 发送按钮图标高度20px */
+          width: 1.5rem; /* 发送按钮图标宽度20px */
+          height: 1.5rem; /* 发送按钮图标高度20px */
         }
 
         &:hover {

@@ -217,6 +217,7 @@ defineExpose({
     margin-bottom: 8px;
     font-weight: 500;
     color: #27272a;
+    font-size: 20px;
   }
 
   // 水平布局的标签行，用于标签和控件在同一行的情况

@@ -52,13 +52,9 @@ const handleSend = async (messageContent) => {
       (content, reasoning_content, tokens, speed) => {
         // 更新聊天内容
         chatStore.updateLastMessage(content, reasoning_content, tokens, speed)
+        // console.log(chatStore.currentMessages)
       },
-
-      // 自动滚动到底部
     )
-    // 重置loading状态
-    // chatStore.setIsLoading(false)
-    // chatStore.getLastMessage().loading = false
   } catch (error) {
     console.error('请求失败:', error)
     chatStore.updateLastMessage('[错误] 请求处理失败: ' + error.message, '', 0, 0)
