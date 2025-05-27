@@ -1,9 +1,6 @@
 <script setup>
 import { Search, ChatDotRound, Connection, Setting } from '@element-plus/icons-vue'
 // import SearchDialog from '@/components/SearchDialog.vue'
-import { useRouter } from 'vue-router'
-
-const router = useRouter()
 </script>
 
 <template>
@@ -47,17 +44,11 @@ const router = useRouter()
             <p>可自定义对话参数，满足不同场景需求</p>
           </div>
         </div>
+        <router-link to="/chat" class="start-button">
+          <span class="mirror-text">开始对话</span>
+        </router-link>
       </div>
       <!-- 开始 -->
-      <div class="start-button">
-        <button @click="() => router.push('/chat')">
-          <span class="mirror-text">开始对话</span>
-        </button>
-      </div>
-
-      <!-- <router-link to="/chat" class="start-button">
-        <span class="mirror-text">开始对话</span>
-      </router-link> -->
     </main>
 
     <!-- 搜索对话框 -->
