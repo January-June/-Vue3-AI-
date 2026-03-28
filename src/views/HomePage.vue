@@ -17,8 +17,10 @@ import { Search, ChatDotRound, Connection, Setting } from '@element-plus/icons-v
             <input type="text" placeholder="请输入搜索内容" />
           </div>
         </div>
-        <a href="#" class="github-link"></a>
+        <a href="https://github.com/January-June" class="github-link">
         <img src="../assets//imgs/github.png" class="github-icon" alt="Github" />
+        </a>
+        
       </div>
     </header>
 
@@ -44,9 +46,12 @@ import { Search, ChatDotRound, Connection, Setting } from '@element-plus/icons-v
             <p>可自定义对话参数，满足不同场景需求</p>
           </div>
         </div>
-        <router-link to="/chat" class="start-button">
-          <span class="mirror-text">开始对话</span>
-        </router-link>
+        <div class="button-container">
+          <router-link to="/chat" class="start-button">
+            <span class="mirror-text">开始对话</span>
+          </router-link>
+          <!-- <img class="button-img" src="../assets/imgs/对话.png" alt="" /> -->
+        </div>
       </div>
       <!-- 开始 -->
     </main>
@@ -214,7 +219,7 @@ import { Search, ChatDotRound, Connection, Setting } from '@element-plus/icons-v
       }
     }
 
-    /* 修复按钮样式 */
+    /* 按钮样式 */
     :deep(.start-button) {
       display: inline-flex !important; /* 强制覆盖默认 inline */
       align-items: center;
